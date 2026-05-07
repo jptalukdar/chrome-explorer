@@ -1,0 +1,15 @@
+{
+  "outputDir": "~/LocalNetworkRecorder",
+  "maxFileSizeMb": 100,
+  "flushIntervalMs": 500,
+  "captureResponseBodies": true,
+  "captureWebSocketFrames": true,
+  "maxWebSocketFrameBytes": 4096,
+  "captureTlsCerts": true,
+  "captureCookies": true,
+  "captureCookieValues": false,
+  "capturePermissions": true,
+  "captureSiteDataDomains": true,
+  "captureConsole": false,
+  "screenshotOnNavigation": false
+}

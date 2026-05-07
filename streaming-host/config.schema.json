@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Local Network Recorder — Streaming Host Config",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "outputDir": {
+      "type": "string",
+      "description": "Directory where NDJSON recording files are written. Supports ~ for home directory.",
+      "default": "~/LocalNetworkRecorder"
+    },
+    "maxFileSizeMb": {
+      "type": "number",
+      "minimum": 1,
+      "description": "Rotate to a new file when the current one exceeds this size in megabytes.",
+      "default": 100
+    },
+    "flushIntervalMs": {
+      "type": "number",
+      "minimum": 0,
+      "description": "How often to flush the file buffer to disk in milliseconds. 0 = flush on every write.",
+      "default": 500
+    },
+    "captureResponseBodies": {
+      "type": "boolean",
+      "description": "Include full response body text/base64 in request records.",
+      "default": true
+    },
+    "captureWebSocketFrames": {
+      "type": "boolean",
+      "description": "Record WebSocket frame payloads as separate _type:websocket_frame records.",
+      "default": true
+    },
+    "maxWebSocketFrameBytes": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Truncate WebSocket frame payloads to this many bytes. 0 = no limit.",
+      "default": 4096
+    },
+    "captureTlsCerts": {
+      "type": "boolean",
+      "description": "Attach TLS certificate details (_tlsCert) to HTTPS request records.",
+      "default": true
+    },
+    "captureCookies": {
+      "type": "boolean",
+      "description": "Record cookies sent with requests and set by responses (_cookiesSent, _cookiesSet).",
+      "default": true
+    },
+    "captureCookieValues": {
+      "type": "boolean",
+      "description": "Include actual cookie values. When false, values are replaced with [REDACTED].",
+      "default": false
+    },
+    "capturePermissions": {
+      "type": "boolean",
+      "description": "Parse and record the Permissions-Policy header on navigation responses.",
+      "default": true
+    },
+    "captureSiteDataDomains": {
+      "type": "boolean",
+      "description": "Emit a _type:site_data_domains summary record on each top-frame navigation.",
+      "default": true
+    },
+    "captureConsole": {
+      "type": "boolean",
+      "description": "Record JS console.log / errors via the Runtime CDP domain. CPU-intensive on many tabs.",
+      "default": false
+    },
+    "screenshotOnNavigation": {
+      "type": "boolean",
+      "description": "Capture a JPEG screenshot after each top-frame navigation. Produces large data volume.",
+      "default": false
+    }
+  },
+  "required": ["outputDir"]
+}
