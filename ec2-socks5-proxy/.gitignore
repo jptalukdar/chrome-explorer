@@ -1,0 +1,7 @@
+config.yaml
+.state.json
+.keys/
+.chrome-profiles/
+__pycache__/
+*.pyc
+.venv/

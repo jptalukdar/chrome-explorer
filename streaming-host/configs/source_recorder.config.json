@@ -1,0 +1,5 @@
+{
+  "outputDir": "~/LocalSourceRecorder",
+  "captureRenderedDom": true,
+  "captureServedHtml": true
+}

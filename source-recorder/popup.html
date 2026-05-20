@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Source Recorder</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <div class="title">
+      <span class="dot" id="ind"></span>
+      <h1>Source Recorder</h1>
+    </div>
+    <p class="subtitle">Manual capture · rendered DOM + served HTML</p>
+  </header>
+
+  <div class="streaming-status">
+    <div class="streaming-row">
+      <span class="streaming-dot" id="streamDot"></span>
+      <span class="streaming-label" id="streamLabel">Host: disconnected</span>
+    </div>
+    <div class="streaming-file" id="streamFile"></div>
+  </div>
+
+  <div class="controls">
+    <button id="captureBtn" class="primary">Capture current tab</button>
+  </div>
+
+  <div class="stats">
+    <div><span class="num" id="captureCount">0</span><span class="lbl">Captures</span></div>
+    <div><span class="num" id="lastSizeKb">—</span><span class="lbl">Last size (KB)</span></div>
+  </div>
+
+  <div class="list">
+    <h2>Recent captures</h2>
+    <div class="pages" id="recent">
+      <div class="empty">No captures yet</div>
+    </div>
+  </div>
+
+  <footer>
+    <p>Local-only · output stays on disk as <code>.ndjson</code></p>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

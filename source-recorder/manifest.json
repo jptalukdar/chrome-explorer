@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Local Source Recorder",
+  "version": "1.0.0",
+  "description": "Captures rendered DOM + served HTML of the active tab on demand. No data uploaded, no data stored in browser.",
+  "permissions": [
+    "debugger",
+    "tabs",
+    "activeTab",
+    "storage",
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Source Recorder — Capture Page Source",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

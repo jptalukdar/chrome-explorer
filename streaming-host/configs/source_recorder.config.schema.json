@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Local Source Recorder — Streaming Host Config",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "outputDir": {
+      "type": "string",
+      "description": "Directory where NDJSON source-capture files are written. Supports ~ for home directory.",
+      "default": "~/LocalSourceRecorder"
+    },
+    "captureRenderedDom": {
+      "type": "boolean",
+      "description": "Include document.documentElement.outerHTML (post-JS rendered DOM) in each page_source record.",
+      "default": true
+    },
+    "captureServedHtml": {
+      "type": "boolean",
+      "description": "Include the raw served HTML (as returned by the server for the main document) in each page_source record.",
+      "default": true
+    }
+  },
+  "required": ["outputDir"]
+}

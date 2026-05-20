@@ -1,0 +1,9 @@
+{
+  "name": "com.localsourcerecorder.recorder",
+  "description": "Local Source Recorder file streaming host — writes captured page source (rendered DOM + served HTML) to NDJSON files on disk",
+  "path": "PLACEHOLDER_HOST_PATH",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://PLACEHOLDER_EXTENSION_ID/"
+  ]
+}

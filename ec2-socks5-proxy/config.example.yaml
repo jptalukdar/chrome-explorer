@@ -1,0 +1,51 @@
+# Copy to config.yaml and edit.
+# All fields can be overridden with CLI flags.
+
+aws:
+  region: ap-south-1            # Mumbai
+  profile: default              # boto3/aws-cli profile
+
+instance:
+  # If instance_type is set, it's used directly.
+  # If null, the "cheapest" sub-block picks the lowest current spot price
+  # among the candidate types in the chosen AZ.
+  type: null
+
+  cheapest:
+    # Candidates: tiny burstable types are plenty for a SOCKS5 hop.
+    candidates:
+      - t4g.nano       # arm64, usually cheapest
+      - t4g.micro
+      - t3a.nano       # amd64 AMD
+      - t3.nano        # amd64 Intel fallback
+    # Optional hard ceiling on $/hr. Null = no cap (still picks cheapest).
+    max_price_usd_per_hour: 0.005
+
+ami:
+  # Resolves the latest Amazon Linux 2023 AMI via SSM public parameter.
+  # arm64 for t4g.*, x86_64 for t3/t3a.*  -- chosen automatically from instance type.
+  ssm_parameter_arm64: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64
+  ssm_parameter_x86_64: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
+
+network:
+  # Security group ingress for SSH (port 22). Leave null to auto-detect your
+  # current public IP via https://checkip.amazonaws.com and use /32.
+  ssh_cidr: null
+  # Use the default VPC's default subnet if null.
+  subnet_id: null
+
+key_pair:
+  # Name of an existing EC2 key pair to use. If null, a new one is created
+  # and the private key is written to ./.keys/<name>.pem (chmod 600).
+  name: null
+
+tunnel:
+  # Local SOCKS5 listener.
+  local_port: 1080
+  bind_address: 127.0.0.1
+  # Extra ssh args (e.g. ["-v"] for debugging).
+  extra_args: []
+
+tags:
+  Project: ec2-socks5-proxy
+  ManagedBy: spot-proxy-cli
