@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 13px system-ui, sans-serif; width: 280px; margin: 0; padding: 14px; }
+    h1 { font-size: 14px; margin: 0 0 10px; }
+    .row { display: flex; align-items: center; justify-content: space-between; margin: 8px 0; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 6px; vertical-align: middle; }
+    .on { background: #1db954; } .off { background: #888; } .err { background: #e23; }
+    button { font: inherit; padding: 7px 12px; border-radius: 6px; border: 1px solid #8884; cursor: pointer; }
+    button.primary { background: #1db954; color: #fff; border-color: transparent; }
+    button.stop { background: #e23; color: #fff; border-color: transparent; }
+    button:disabled { opacity: .5; cursor: default; }
+    label { font-size: 12px; }
+    select, input { font: inherit; padding: 4px; border-radius: 5px; border: 1px solid #8884; background: transparent; color: inherit; }
+    input.url { width: 150px; }
+    .muted { color: #888; font-size: 11px; word-break: break-all; }
+    .sid { font-family: ui-monospace, monospace; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <h1>Browser State Capture</h1>
+
+  <div class="row">
+    <span><span id="wsDot" class="dot off"></span><span id="wsText">disconnected</span></span>
+    <span><span id="recDot" class="dot off"></span><span id="recText">idle</span></span>
+  </div>
+
+  <div class="row">
+    <label for="scope">Scope</label>
+    <select id="scope">
+      <option value="all">All tabs</option>
+      <option value="current">Current tab only</option>
+    </select>
+  </div>
+
+  <div class="row">
+    <label for="serverUrl">Server</label>
+    <input id="serverUrl" class="url" type="text" value="ws://127.0.0.1:8787" />
+  </div>
+
+  <div class="row">
+    <button id="startBtn" class="primary">Start</button>
+    <button id="stopBtn" class="stop" disabled>Stop</button>
+  </div>
+
+  <div class="row"><span class="muted">Session</span><span id="sid" class="sid muted">—</span></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

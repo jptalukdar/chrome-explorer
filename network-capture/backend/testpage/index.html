@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>BSC Test Page</title>
+  <style>
+    body { font: 14px system-ui, sans-serif; max-width: 640px; margin: 40px auto; }
+    li { margin: 4px 0; }
+    code { background: #eee; padding: 1px 4px; border-radius: 3px; }
+    button { font: inherit; padding: 6px 10px; margin: 4px 4px 0 0; }
+  </style>
+</head>
+<body>
+  <h1>Browser State Capture — test page</h1>
+  <p>Each action below mutates state through a path the recorder should capture.
+     Open this page <strong>after</strong> starting a recording session.</p>
+  <ul id="log"></ul>
+
+  <button id="cookieBtn">Set cookie</button>
+  <button id="lsBtn">Write localStorage</button>
+  <button id="ssBtn">Write sessionStorage</button>
+  <button id="idbBtn">Write IndexedDB</button>
+  <button id="fetchBtn">Fetch data.json</button>
+  <button id="allBtn">Run all</button>
+
+  <script>
+    const logEl = document.getElementById("log");
+    const log = (m) => { const li = document.createElement("li"); li.textContent = m; logEl.appendChild(li); };
+
+    function setCookie() {
+      document.cookie = "bsc_test=hello-" + Date.now() + "; path=/; SameSite=Lax";
+      log("cookie set: bsc_test");
+    }
+    function writeLocal() {
+      localStorage.setItem("bsc_ls_key", "ls-value-" + Date.now());
+      log("localStorage.setItem bsc_ls_key");
+    }
+    function writeSession() {
+      sessionStorage.setItem("bsc_ss_key", "ss-value-" + Date.now());
+      log("sessionStorage.setItem bsc_ss_key");
+    }
+    function writeIDB() {
+      const req = indexedDB.open("bsc_db", 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains("items")) db.createObjectStore("items", { keyPath: "id" });
+      };
+      req.onsuccess = (e) => {
+        const db = e.target.result;
+        const tx = db.transaction("items", "readwrite");
+        tx.objectStore("items").put({ id: 1, v: "idb-value-" + Date.now() });
+        tx.oncomplete = () => log("indexedDB put items#1");
+      };
+    }
+    async function doFetch() {
+      const r = await fetch("data.json?cachebust=" + Date.now());
+      const j = await r.json();
+      log("fetched data.json: " + j.message);
+    }
+
+    document.getElementById("cookieBtn").onclick = setCookie;
+    document.getElementById("lsBtn").onclick = writeLocal;
+    document.getElementById("ssBtn").onclick = writeSession;
+    document.getElementById("idbBtn").onclick = writeIDB;
+    document.getElementById("fetchBtn").onclick = doFetch;
+    document.getElementById("allBtn").onclick = () => {
+      setCookie(); writeLocal(); writeSession(); writeIDB(); doFetch();
+    };
+  </script>
+</body>
+</html>
