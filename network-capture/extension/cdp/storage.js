@@ -20,6 +20,7 @@ export async function handleStorageEvent(ctrl, source, method, params) {
       ctrl.emit(makeRecord({
         source: "cdp",
         type: "dom.storageChange",
+        pageUrl: ctrl.topPageUrlForTab(source.tabId),
         payload: {
           area: id.isLocalStorage ? "local" : "session",
           origin: id.securityOrigin || "",
@@ -38,6 +39,7 @@ export async function handleStorageEvent(ctrl, source, method, params) {
       ctrl.emit(makeRecord({
         source: "cdp",
         type: "storage.indexedDBUpdated",
+        pageUrl: ctrl.topPageUrlForTab(source.tabId),
         payload: {
           area: "indexeddb",
           origin: params.origin || "",
@@ -55,6 +57,7 @@ export async function handleStorageEvent(ctrl, source, method, params) {
       ctrl.emit(makeRecord({
         source: "cdp",
         type: "storage.cacheStorageUpdated",
+        pageUrl: ctrl.topPageUrlForTab(source.tabId),
         payload: {
           area: "cachestorage",
           origin: params.origin || "",

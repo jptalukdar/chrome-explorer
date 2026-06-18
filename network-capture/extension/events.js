@@ -14,6 +14,7 @@ export function makeRecord({
   navigationId = null,
   requestId = null,
   stack = null,
+  pageUrl = null,
   payload = {},
 }) {
   const rec = { source, type, payload };
@@ -22,5 +23,7 @@ export function makeRecord({
   if (navigationId != null) rec.navigation_id = navigationId;
   if (requestId != null) rec.request_id = requestId;
   if (stack != null) rec.stack = stack;
+  // Top-level page URL the event belongs to; the backend routes by origin+path.
+  if (pageUrl != null) rec.page_url = pageUrl;
   return rec;
 }

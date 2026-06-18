@@ -175,14 +175,18 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         case "HOOK_RECORD": {
           if (!state.recording) return sendResponse({ ok: false });
           const r = msg.record || {};
+          const tabId = sender.tab ? sender.tab.id : null;
           const rec = makeRecord({
             source: "hook",
             type: r.type || "dom.storageWrite",
             tsNative: r.ts_native ?? null,
             stack: (r.payload && r.payload.stack) || null,
+            // File the perpetrator record under the same top-level page as its
+            // CDP fact. Fall back to the frame's own URL if the tab isn't tracked.
+            pageUrl: controller.topPageUrlForTab(tabId) || sender.url || null,
             payload: {
               ...(r.payload || {}),
-              tabId: sender.tab ? sender.tab.id : null,
+              tabId,
               chromeFrameId: sender.frameId ?? null,
               frameUrl: sender.url || null,
             },

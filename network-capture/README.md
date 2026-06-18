@@ -98,19 +98,27 @@ python -m http.server 9000 --directory testpage
 ```
 backend/data/
   sessions/<session_id>/
-    events.ndjson      # append-only log, one JSON record per line (source of truth)
-    manifest.json      # metadata, capture-config snapshot, event count
-  blobs/<ab>/<sha256>  # response bodies, content-addressed + deduped across sessions
+    events.ndjson            # INDEX: one `page.ref` record per distinct page visited
+    pages-<urlstub>.ndjson   # the actual events for that page (source of truth)
+    manifest.json            # metadata, capture-config snapshot, event/page counts
+  blobs/<ab>/<sha256>        # response bodies, content-addressed + deduped across sessions
 ```
 
-`session_id` looks like `2026-06-17T14-03-22Z_a1b2`. Each event references its body
-(if any) by `body_hash`; the bytes live once in `blobs/`.
+`session_id` looks like `2026-06-17T14-03-22Z_a1b2`. Events are stored **by page**: the
+top-level page URL (origin + path) determines the file, so a page's third-party / iframe
+activity is grouped with it. `urlstub` is a readable slug + short hash
+(`example.com_login_a1b2c3d4`). The session's `events.ndjson` is a lightweight index of
+the pages; `seq` is session-global and gap-free across all page files. Each event
+references its body (if any) by `body_hash`; the bytes live once in `blobs/`.
 
 ### Quick look at a session
 
 ```bash
-# event-type histogram (needs: pip install duckdb)
-duckdb -c "SELECT type, count(*) FROM read_json_auto('data/sessions/<id>/events.ndjson') GROUP BY 1 ORDER BY 2 DESC"
+# which pages were visited (needs: pip install duckdb)
+duckdb -c "SELECT urlstub, page_url FROM read_json_auto('data/sessions/<id>/events.ndjson') WHERE type='page.ref'"
+
+# event-type histogram across the whole session (all pages)
+duckdb -c "SELECT type, count(*) FROM read_json_auto('data/sessions/<id>/pages-*.ndjson') GROUP BY 1 ORDER BY 2 DESC"
 ```
 
 More query recipes (cookies set by a response, localStorage dual-capture
@@ -129,8 +137,9 @@ If you changed `manifest.json`, reload the extension card.
 Stop the server (`Ctrl-C`) and re-run `python server.py`. The extension's
 WebSocket reconnects automatically with backoff; in-flight records are buffered in
 memory and drained on reconnect. If a session was interrupted, the extension sends
-`SESSION_RESUME` and the server continues the same `events.ndjson` with `seq`
-intact (recovered by counting existing lines).
+`SESSION_RESUME` and the server resumes the same session with `seq` intact
+(recovered by summing line counts across the existing `pages-*.ndjson` files) and
+without re-indexing pages it already knows.
 
 ### Configuration
 All backend settings are environment variables (see `backend/config.py`):

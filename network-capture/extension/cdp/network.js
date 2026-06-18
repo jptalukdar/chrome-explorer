@@ -84,6 +84,7 @@ export async function handleNetworkEvent(ctrl, source, method, params) {
         frameId,
         navigationId: ctrl.navIdForFrame(frameId),
         requestId: params.requestId,
+        pageUrl: ctrl.topPageUrlForTab(source.tabId),
         // Initiator carries a call stack — free causality data.
         stack: stackFromInitiator(params.initiator),
         payload: {
@@ -186,6 +187,7 @@ export async function handleNetworkEvent(ctrl, source, method, params) {
         type: "network.webSocketFrame",
         tsNative: params.timestamp,
         requestId: params.requestId,
+        pageUrl: ctrl.topPageUrlForTab(source.tabId),
         payload: {
           direction: method.endsWith("Sent") ? "sent" : "received",
           opcode: params.response ? params.response.opcode : 0,
@@ -248,6 +250,7 @@ async function emitResponse(ctrl, s, entry, params, failed) {
     frameId: entry.frameId,
     navigationId: ctrl.navIdForFrame(entry.frameId),
     requestId: entry.requestId,
+    pageUrl: ctrl.topPageUrlForTab(s.tabId),
     payload,
   }));
 }

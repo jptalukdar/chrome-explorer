@@ -20,6 +20,7 @@ export class CdpController {
     this.attachedTabs = new Set();               // root tabIds we attached to
     this.sessions = new Map();                    // sessionKey -> session state
     this.navByFrame = new Map();                  // frameId -> { navigationId, url }
+    this.tabTopPage = new Map();                  // tabId -> top-level page URL
     this._navCounter = 0;
     this._listener = this._onEvent.bind(this);
     this._detachListener = this._onDetach.bind(this);
@@ -66,6 +67,18 @@ export class CdpController {
     return n ? n.navigationId : null;
   }
 
+  // -- top-level page tracking (for page-keyed storage) ------------------
+  // Every event in a tab is filed under that tab's current top-level page, so
+  // a page's subframe / third-party activity lands in the same page file.
+
+  setTopPage(tabId, url) {
+    if (tabId != null && url) this.tabTopPage.set(tabId, url);
+  }
+
+  topPageUrlForTab(tabId) {
+    return this.tabTopPage.get(tabId) || null;
+  }
+
   // -- attach / detach ---------------------------------------------------
 
   installListeners() {
@@ -83,6 +96,12 @@ export class CdpController {
     try {
       await chrome.debugger.attach({ tabId }, "1.3");
       this.attachedTabs.add(tabId);
+      // Seed the top-level page from the tab's current URL so events that
+      // precede the first Page.frameNavigated still get filed under a page.
+      try {
+        const tab = await chrome.tabs.get(tabId);
+        if (tab && tab.url) this.setTopPage(tabId, tab.url);
+      } catch { /* tab may be gone */ }
       await this._enableDomains({ tabId });
       // Follow OOPIFs + service/shared workers. waitForDebuggerOnStart lets us
       // enable domains on a child before it runs; we resume it after enabling.
@@ -103,6 +122,7 @@ export class CdpController {
       await chrome.debugger.detach({ tabId });
     } catch { /* tab may be gone */ }
     this.attachedTabs.delete(tabId);
+    this.tabTopPage.delete(tabId);
     for (const [key, s] of this.sessions) {
       if (s.tabId === tabId) this.sessions.delete(key);
     }
@@ -114,6 +134,7 @@ export class CdpController {
     }
     this.sessions.clear();
     this.navByFrame.clear();
+    this.tabTopPage.clear();
   }
 
   async _enableDomains(target) {

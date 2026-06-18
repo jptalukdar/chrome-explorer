@@ -14,6 +14,11 @@ export async function handlePageEvent(ctrl, source, method, params) {
       const navigationId = ctrl.newNavigationId();
       if (frameId) ctrl.setNavigation(frameId, navigationId, frame.url);
 
+      // A top-frame navigation defines the tab's current page; file this and
+      // subsequent events (incl. subframes / third parties) under it.
+      const isTopFrame = !frame.parentId;
+      if (isTopFrame) ctrl.setTopPage(source.tabId, frame.url);
+
       // Begin tracking IndexedDB/CacheStorage for this frame's origin.
       const origin = frame.securityOrigin || originOf(frame.url);
       if (origin) {
@@ -26,12 +31,13 @@ export async function handlePageEvent(ctrl, source, method, params) {
         type: "page.frameNavigated",
         frameId,
         navigationId,
+        pageUrl: ctrl.topPageUrlForTab(source.tabId),
         payload: {
           url: frame.url,
           securityOrigin: frame.securityOrigin || null,
           mimeType: frame.mimeType || null,
           parentId: frame.parentId || null,
-          isTopFrame: !frame.parentId,
+          isTopFrame,
         },
       }));
       break;
